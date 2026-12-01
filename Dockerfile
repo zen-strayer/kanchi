@@ -45,8 +45,13 @@ FROM ${PYTHON_IMAGE} AS runtime
 # libmariadb3 is the runtime-only MySQL/MariaDB shared library (replaces libmysqlclient21 in Debian trixie).
 # The build-time dev headers (default-libmysqlclient-dev) stay in python-builder.
 # The app runs from /opt/venv, so the base image's pip is not needed at runtime.
+# curl is not used by the app. The zen-std-lib Job wrapper in the charts repo
+# runs inside this image and calls curl to wait for the Cloud SQL proxy and to
+# stop the sidecars, so Jobs such as the db-migration hook hang without it.
+# Remove it once zen-std-lib no longer needs it (CI checks for it).
 # hadolint ignore=DL3005
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    curl \
     libmariadb3 \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip uninstall -y pip
