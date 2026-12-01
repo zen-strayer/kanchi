@@ -50,6 +50,25 @@ jobs:
             "$IMAGE_REF" \
             python -c "import kombu.transport.redis, kombu.transport.pyamqp, app"
 
+      - name: Check tools the zen-std-lib Job wrapper needs
+        run: |
+          # In the charts repo, zen-std-lib runs each Job's command (such as the
+          # db-migration hook) inside this image, wrapped in a shell script. The
+          # script uses bash and timeout to wait for the Cloud SQL proxy, and curl
+          # to wait for it and to stop the sidecars when the command ends. With
+          # any of them missing, the Job never completes.
+          docker run --rm --entrypoint /bin/sh "$IMAGE_REF" -c '
+            missing=""
+            for tool in bash timeout curl; do
+              command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
+            done
+            if [ -n "$missing" ]; then
+              echo "::error::image lacks:$missing"
+              exit 1
+            fi
+            echo "found: bash timeout curl"
+          '
+
       - name: Scan image
         run: |
           # Report every fixable HIGH/CRITICAL finding, then fail if any exist.
