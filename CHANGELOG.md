@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.6] - 2026-12-01
+
+### Bug Fixes
+
+- Build the arm64 image on a native runner [NOJIRA] ([`1ce7538`](https://github.com/zen-strayer/kanchi/commit/1ce75381d3f7c0fa043af7d507b3c03e441aa334))
+- Restore curl for the zen-std-lib Job wrapper [API-2032] ([`62a17d1`](https://github.com/zen-strayer/kanchi/commit/62a17d1dc1df507e99481455d41251e0c3e18d20))
+
 ## [1.5.5] - 2026-11-18
 
 ### Bug Fixes
